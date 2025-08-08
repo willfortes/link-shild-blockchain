@@ -1,95 +1,73 @@
-import Image from "next/image";
-import styles from "./page.module.css";
+"use client"
+
+import { addLink } from "@/services/Web3Service";
+import { useState } from "react";
+import hash from "object-hash";
 
 export default function Home() {
-  return (
-    <div className={styles.page}>
-      <main className={styles.main}>
-        <Image
-          className={styles.logo}
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol>
-          <li>
-            Get started by editing <code>src/app/page.js</code>.
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const [message, setMessage] = useState("");
+  const [url, setUrl] = useState("");
+  const [fee, setFee] = useState("0");
 
-        <div className={styles.ctas}>
-          <a
-            className={styles.primary}
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className={styles.logo}
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-            className={styles.secondary}
-          >
-            Read our docs
-          </a>
+  function onUrlChange(e) {
+    setUrl(e.target.value);
+  }
+
+  function onFeeChange(e) {
+    setFee(e.target.value);
+  }
+
+  function onClick() {
+    const linkId = hash(url).slice(0, 8);
+    setMessage("Realizando conexão com a blockchain...");
+    addLink({ url, linkId, feeInWei: fee })
+      .then(() => {
+        setUrl("");
+        setFee("0");
+        setMessage(`Link http://localhost:3000/${linkId} criado com sucesso!`);
+      })
+      .catch((error) => {
+        setMessage(error.message);
+      });
+  }
+
+  return (
+    <>
+      <div className="container px-4 py-5">
+        <div className="row flex-lg-row-reverse align-items-center g-5 py-5">
+          <div className="col-6">
+            <img src="https://ajuda.foxbit.com.br/wp-content/uploads/2021/03/Blockchain.jpeg" className="d-block mx-lg-auto img-fluid" width="700" height="500" />
+          </div>
+          <div className="col-6">
+            <h1 className="display-5 fw-bold text-body-emphasis lh-1 mb-3">LinkShild</h1>
+            <p className="lead">Proteja seus links. Lucre com eles.</p>
+            <hr/>
+            <p>Cole a sua URL abaixo, defina a taxa por clique e conecte sua carteira para proteger seu link com a tecnologia blockchain.</p>
+            <div className="form-floating mb-3">
+              <input type="text" id="url" className="form-control" placeholder="URL" value={url || ""} onChange={onUrlChange}/>
+              <label htmlFor="url">URL</label>
+            </div>
+            <div className="row mb-3">
+              <div className="col-6">
+                <div className="form-floating">
+                  <input type="number" id="fee" className="form-control" placeholder="Fee" value={fee || ""} onChange={onFeeChange} />
+                  <label htmlFor="fee">Fee</label>
+                </div>
+              </div>
+              <div className="col-6">
+                <button type="button" className="btn btn-primary w-100 h-100" onClick={onClick}>
+                  Conectar e Criar Link
+                </button>
+              </div>
+            </div>
+            {message && (
+              <div className="alert alert-success p-3 col-12 mt-3" role="alert">
+                {message}
+              </div>
+            )}
+          </div>
         </div>
-      </main>
-      <footer className={styles.footer}>
-        <a
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+      </div>
+    </>
   );
 }
